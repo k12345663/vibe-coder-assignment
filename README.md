@@ -1,80 +1,102 @@
-# Wobb Frontend Assignment
+# VibeSeeker — Influencer Analytics & Shortlist Manager
 
-A starter influencer search application built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS**. This project is intentionally left in a rough-but-working state for candidates to improve.
+VibeSeeker is a highly polished, responsive influencer search and discovery web application built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS**. It enables marketing campaigns to browse top creators across Instagram, YouTube, and TikTok, apply advanced filtering, analyze creator performance trends, and manage custom campaign shortlists.
 
-## Getting Started
+This project was upgraded and refactored from the starter template to implement premium features, resolve intentional bugs, and establish modern engineering best practices.
 
-```bash
-npm install
-npm run dev
-```
+---
 
-Open [http://localhost:5173](http://localhost:5173) to view the app.
+## 🚀 Getting Started
 
-## What's Included
+Ensure you are running **Node.js v20.19+** or **v22.12+** (due to Vite 8 requirements).
 
-- **Search / Dashboard** — filter influencers by platform (Instagram, YouTube, TikTok) and search by username or full name
-- **Profile Details** — click a profile to view extended data loaded from individual JSON files
-- **Routing** — `react-router-dom` with `/` (search) and `/profile/:username` (details)
+1. **Install Dependencies**
+   ```bash
+   npm install --legacy-peer-deps
+   ```
+   *(Note: `--legacy-peer-deps` is required because the starter template's `react-beautiful-dnd` uses React 16-18 peer declarations, whereas this project is built on React 19).*
 
-Sample data lives in:
+2. **Start Dev Server**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-- `src/assets/data/search/` — platform search results (10 profiles each)
-- `src/assets/data/profiles/` — detailed profile JSON per username
+3. **Production Build Compilation**
+   ```bash
+   npm run build
+   ```
+   This compiles TypeScript checking and packages the application via Vite/Rolldown.
 
-## How to Submit
+4. **Lint Verification**
+   ```bash
+   npm run lint
+   ```
 
-1. **Download or clone** this starter project to your machine.
-2. **Create a new repository** on your own GitHub account. Do not fork the original assignment repo — push your work to a repo you own.
-3. Complete the tasks below and push your changes to that repository.
-4. **Share the public GitHub repository URL** with us as your submission.
+---
 
-### Deadline (strict)
+## 🛠️ Summary of Changes & Upgrades
 
-- **Due:** **2 July 2026, 2:00 PM IST** (Indian Standard Time, UTC+5:30)
-- **Any git commits made after this deadline will disqualify your submission.** We will only consider the repository state as of the deadline; late commits will not be reviewed.
-- Make sure your final work is pushed **before** the cutoff.
+### 1. Found & Fixed Bugs (Original Project Flaws)
+- **Case-Insensitive Searching**: Corrected the filter matching in `src/utils/dataHelpers.ts` so username keyword filtering is case-insensitive.
+- **Engagement Rate Scaling Error**: Fixed the metric rendering on `ProfileDetailPage.tsx` where the decimal was multiplied by `10000` (e.g. displaying `142.50%` instead of `1.43%`).
+- **Engagements Field Content Swap**: Corrected the performance card on the detail page, which previously rendered the engagement rate under the "Engagements" label instead of the actual engagement count.
+- **Synchronous setState inside React Effect**: Refactored the `useEffect` block in the detail page to prevent calling `setLoaded(false)` synchronously inside the effect body (which triggers cascading renders and is flagged by ESLint). Implemented an unmount cleanup function and subscription check to guard against race conditions.
 
-## AI Usage
+### 2. State Management (Zustand Migration)
+- Replaced props drilling and local states with a robust **Zustand global store** (`src/store/useStore.ts`).
+- Connected active platform selections, keyword queries, and advanced slider thresholds to the store. Navigating to a profile detail page and returning back now preserves your active search filters!
+- Utilized Zustand's `persist` middleware to automatically synchronize the shortlists to `localStorage`.
 
-You may use any AI tools (Cursor, ChatGPT, Claude, GitHub Copilot, etc.). We are evaluating your final solution and engineering decisions.
+### 3. Campaign Shortlist Manager
+- Created a drawer component (`src/components/ShortlistPanel.tsx`) enabling users to:
+  - Create multiple custom campaign categories (e.g. "Gaming Creators", "Summer Campaign").
+  - Switch active lists or delete custom campaigns.
+  - View summaries of shortlisted creators (avatar, name, followers) and remove them.
+  - Automatically copy all usernames to the clipboard formatted as `@username1, @username2` for convenient campaign outreach.
+  - Prevent duplicate entries (adding the same creator twice to a list is blocked).
 
-## Your Tasks
+### 4. Advanced Search & Filtering
+- Upgraded the filter panel with a collapsible "Filters" drawer.
+- Implemented **Follower-Tier Selector Buttons** (Any, 10K+, 100K+, 1M+, 10M+) for easier log-based filtering compared to linear sliders.
+- Added a **Minimum Engagement Rate Slider** (ranging from 0% to 10%).
 
-Complete the following as part of your submission:
+### 5. Custom Historical Growth Visualizations
+- Created `src/components/StatChart.tsx` — a custom SVG-based line chart displaying historical stats over time.
+- Integrated a metric switcher (Follower Growth, Avg Views, Avg Likes) depending on available historical JSON structures.
+- Added mouse hover nodes displaying tooltip counts, grid lines, and gradient-filled areas under the line curve.
 
-1. **Find and fix all bugs and quality issues** — the codebase contains intentional bugs and quality issues. Identify and resolve them.
+### 6. Premium UI/UX Design System
+- Built a fluid theme engine supporting **Light Mode and Dark Mode** with user preference persistence.
+- Overhauled the grid columns using **Tailwind CSS CSS Grid** (1 col on mobile, 2 on tablet, 3 on desktop) instead of a fixed `700px` centered view.
+- Added visual details like overlapping profile photos, brand-colored badge pills (Instagram sunset gradient, YouTube red, TikTok neon borders), glassmorphism styles, custom scrollbars, and micro-interactions.
 
-2. **Completely redesign the UI/UX** — replace the basic layout with a polished, modern interface. Focus on usability, visual hierarchy, and delight.
+---
 
-3. **Replace React Context with Zustand** — when you implement state management for the selected list, use [Zustand](https://github.com/pmndrs/zustand) instead of React Context.
+## 📦 Libraries Added
 
-4. **Implement "Select profile & Add to List"** — the disabled "Add to List" button is a stub. Build the full feature:
-   - Select / add profiles to a persistent list
-   - View and manage the selected list
-   - Handle duplicates appropriately
+- **`zustand`** — Chosen for lightweight, hooks-based global state management with simple persistence and selectors, avoiding the boilerplate of Redux and the re-render performance issues of React Context.
+- **`lucide-react`** — Selected for standard, high-quality outline icons.
 
-5. **Improve code quality and project structure** — refactor as needed, add proper types, and follow React best practices.
+---
 
-6. **Optimize performance** — apply sensible optimizations where appropriate.
+## 🧐 Technical Assumptions & Trade-offs
 
-7. **Use any libraries you need** — you are not limited to the current stack. Choose tools that help you deliver a great result (UI kits, state managers, testing libraries, etc.).
+### 1. Brand Icons
+*Assumption/Trade-off*: Newer versions of Lucide (v0.400+) deprecated all social brand icons (Instagram, YouTube, etc.) to minimize package size and bypass trademark issues. Rather than installing a bulky brand-icon library, we created a small inline helper `src/components/SocialIcons.tsx` that exports optimized, scalable SVGs. This minimized extra dependencies and bundle size.
 
-## Scripts
+### 2. Client-side Filtering
+*Assumption/Trade-off*: Since the search datasets in `src/assets/data/search/` are loaded statically from static JSON records (~10 profiles per platform), filtering is computed on the client side. If this were a production system connecting to a database, we would refactor this to fetch results via query parameters (with debounce checks) on the server side to handle pagination and millions of creators.
 
-| Command        | Description              |
-| -------------- | ------------------------ |
-| `npm run dev`  | Start development server |
-| `npm run build`| Production build         |
-| `npm run lint` | Run ESLint               |
+### 3. List Storage Schema
+*Assumption/Trade-off*: Shortlists store the full summary data of the creators rather than just their `user_id`. This allows the shortlist sidebar to display creator cards instantly without refetching or loading their full profile JSONs from the server, improving performance and responsiveness.
 
-## Submission Notes
+---
 
-- Document any assumptions or trade-offs in your README
-- Ensure `npm run build` passes before submitting
-- Focus on demonstrating your judgment — not every possible feature needs to be built, but the core assignment items should be addressed thoughtfully
-- Double-check that your repo is public (or that we have access) and that the link is included in your submission
-- Please make meaningful commits throughout your work. We may review your commit history.
-- **Bonus:** Deploying the app (e.g. Vercel, Netlify, GitHub Pages) is optional but will be considered a plus — include the live URL in your submission if you do
+## 🔮 Remaining Improvements
 
-Good luck!
+If given more time, the following additions would make this product even more production-ready:
+1. **Dynamic Backend Integration**: Migrate the static JSON loaders to an active REST or GraphQL API with database support.
+2. **Audience Demographics**: The profile JSONs contain rich demographic info (age, gender, location distribution of the audience). We could render visual pie charts of this audience breakdown on the detail page.
+3. **Shortlist Collaboration**: Support sharing shortlists via short-URL generation or exporting lists directly to CSV/PDF reports.
+4. **Unit & Integration Tests**: Add Vitest or Playwright test suites to automate verification of the state filters and duplicate checking logic.
